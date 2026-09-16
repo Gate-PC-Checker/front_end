@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { PortalLayout } from "@/components/layout/PortalLayout";
 import { getAuth, clearAuth } from "@/lib/auth";
 import { createUser } from "@/lib/backend";
-import { AlertCircle, Camera, CheckCircle, Shield } from "lucide-react";
+import { AlertCircle, Camera, CheckCircle, Shield, Copy, Check, Link2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 interface GuardFormState {
@@ -30,6 +30,16 @@ export default function DepartmentCreateGuard() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [createdSetupUrl, setCreatedSetupUrl] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  const handleCopySetupUrl = () => {
+    if (createdSetupUrl) {
+      navigator.clipboard.writeText(createdSetupUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 3000);
+    }
+  };
 
   useEffect(() => {
     if (!auth) {
@@ -90,6 +100,7 @@ export default function DepartmentCreateGuard() {
       const firstNameVal = firstName || form.fullName;
       const lastNameVal = lastNameParts.join(" ");
 
+      let res: any;
       if (photoFile) {
         const formData = new FormData();
         formData.append("username", username);
@@ -100,9 +111,9 @@ export default function DepartmentCreateGuard() {
         formData.append("password", form.password);
         formData.append("role", "GUARD");
         formData.append("profile_image", photoFile);
-        await createUser(formData);
+        res = await createUser(formData);
       } else {
-        await createUser({
+        res = await createUser({
           username,
           first_name: firstNameVal,
           last_name: lastNameVal,
@@ -111,6 +122,10 @@ export default function DepartmentCreateGuard() {
           password: form.password,
           role: "GUARD",
         });
+      }
+
+      if (res?.setup_url) {
+        setCreatedSetupUrl(res.setup_url);
       }
 
       setSuccess(`Guard ${form.fullName} has been created successfully.`);
@@ -170,6 +185,41 @@ export default function DepartmentCreateGuard() {
               <CheckCircle className="h-4 w-4 text-green-600" />
               <AlertDescription className="text-green-800">{success}</AlertDescription>
             </Alert>
+          )}
+
+          {createdSetupUrl && (
+            <div className="mb-6 p-4 rounded-xl border border-primary/30 bg-primary/5 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                  <Link2 className="w-4 h-4 text-primary" /> Password Setup Link
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-8 gap-1.5"
+                  onClick={handleCopySetupUrl}
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-green-600" />
+                      <span>Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy Link</span>
+                    </>
+                  )}
+                </Button>
+              </div>
+              <div className="p-2.5 rounded bg-background border font-mono text-xs break-all text-foreground select-all">
+                {createdSetupUrl}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Share this one-time setup link directly with the guard (via WhatsApp, Telegram, or SMS) so they can set their password.
+              </p>
+            </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
