@@ -127,7 +127,10 @@ export default function DepartmentDashboard() {
 
         if (meProfile && meProfile.profile_image) {
           const normalized = normalizeImageUrl(meProfile.profile_image);
-          if (normalized) setDeptPhoto(normalized);
+          if (normalized) {
+            setDeptPhoto(normalized);
+            setDeptImgError(false);
+          }
         }
 
         const mappedUsers = users.map((user: any) => ({
