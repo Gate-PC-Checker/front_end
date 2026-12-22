@@ -248,7 +248,18 @@ export default function DepartmentDashboard() {
     setResendingEmailFor(userId);
     try {
       const result = await resendSetupEmail(userId);
-      toast.success(result.detail || `Password setup email sent to ${email}`);
+      if (result?.email_sent === false) {
+        if (result.setup_url && navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(result.setup_url).catch(() => {});
+        }
+        toast.error(
+          result.email_error
+            ? `Email failed (${result.email_error}). Setup link copied to clipboard.`
+            : "Email delivery failed. Setup link copied to clipboard."
+        );
+      } else {
+        toast.success(result.detail || `Password setup email sent to ${email}`);
+      }
     } catch (err: any) {
       toast.error(err.message || "Failed to send setup email. Check SMTP configuration.");
     } finally {
@@ -410,7 +421,16 @@ export default function DepartmentDashboard() {
       }));
 
       setAddStudentSuccess(true);
-      toast.success(createdDevice ? `Employee "${fullname}" added and QR generated successfully!` : `Employee "${fullname}" added successfully!`);
+      if (payload?.email_sent === false) {
+        if (payload.setup_url && navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(payload.setup_url).catch(() => {});
+        }
+        toast.warning(
+          `Employee "${fullname}" added, but setup email failed (${payload.email_error || "SMTP unavailable"}). Setup link copied to clipboard.`
+        );
+      } else {
+        toast.success(createdDevice ? `Employee "${fullname}" added and QR generated successfully!` : `Employee "${fullname}" added successfully!`);
+      }
 
       // Reset form
       setTimeout(() => {
