@@ -485,9 +485,6 @@ export default function DepartmentPCRegistration() {
                     }}
                   />
                 </div>
-                <p className="text-xs text-muted-foreground text-center font-mono mb-4">
-                  Token: {registrationData.qrToken}
-                </p>
               </div>
             </div>
 

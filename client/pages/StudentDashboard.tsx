@@ -395,10 +395,6 @@ export default function StudentDashboard() {
 
                         <div className="space-y-2.5 text-xs text-center sm:text-left flex-1">
                           <div>
-                            <span className="text-muted-foreground font-medium block">QR Security Token:</span>
-                            <span className="font-mono text-xs text-primary font-bold break-all">{pc.qrCode || pc.serialNumber}</span>
-                          </div>
-                          <div>
                             <span className="text-muted-foreground font-medium block">Registered Date:</span>
                             <span className="font-medium text-foreground">
                               {new Date(pc.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
